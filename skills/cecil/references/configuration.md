@@ -225,7 +225,7 @@ server:
           value: "default-src 'self'"
 ```
 
-Each rule requires a `path`, and each header a `key` and a `value` (under `server.headers`, not a top-level `headers` key). To deploy them, use the `headers` component theme, which generates a `_headers` file (Netlify, statichost, Cloudflare Pages).
+Each rule requires a `path`, and each header a `key` and a `value` (under `server.headers`, not a top-level `headers` key). To deploy them, use the `headers` component theme, which generates a `_headers` file (Netlify, statichost, Cloudflare Workers, Cloudflare Pages).
 
 ## Optimization
 

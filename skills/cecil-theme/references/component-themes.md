@@ -114,7 +114,7 @@ Before writing a feature, check whether an official component theme already prov
 | `octicons`       | Twig macro for Primer Octicons icons                                              |
 | `podcast`        | Templates to publish an audio show (RSS feed)                                     |
 | `redirects`      | `_redirects` file generation                                                      |
-| `headers`        | `_headers` file (Netlify, statichost, Cloudflare Pages) from `server.headers`     |
+| `headers`        | `_headers` file (Netlify, statichost, Cloudflare Workers, Cloudflare Pages) from `server.headers` |
 | `netlify`        | Netlify's `_redirects` and `_headers`                                             |
 | `netlifycms`     | Netlify CMS support                                                               |
 

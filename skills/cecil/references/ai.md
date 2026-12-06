@@ -51,7 +51,7 @@ server:
           value: noindex
 ```
 
-These headers are applied **only by the local `serve` server**. To deploy them, install the [`headers` component theme](https://github.com/Cecilapp/theme-headers): it generates a `_headers` file (Netlify, statichost, Cloudflare Pages) from `server.headers`.
+These headers are applied **only by the local `serve` server**. To deploy them, install the [`headers` component theme](https://github.com/Cecilapp/theme-headers): it generates a `_headers` file (Netlify, statichost, Cloudflare Workers, Cloudflare Pages) from `server.headers`.
 
 ## Block AI Crawlers
 
