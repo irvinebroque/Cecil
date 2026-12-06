@@ -2,7 +2,7 @@
 title: "Contenu pour les LLM"
 description: "Générez un fichier llms.txt et des versions Markdown de vos pages pour les modèles de langage."
 date: 2026-10-22
-updated: 2026-10-23
+updated: 2026-12-06
 path: documentation/ia/llms
 -->
 # Contenu pour les LLM
@@ -49,7 +49,7 @@ server:
           value: /llms.txt
 ```
 
-Ces en-têtes ne sont appliqués que par le serveur de prévisualisation local. Pour les déployer, utilisez le [thème composant _Headers_](https://github.com/Cecilapp/theme-headers) : il génère un fichier `_headers` (pris en charge par Netlify, statichost et Cloudflare Pages) incluant les en-têtes définis dans `server.headers`.
+Ces en-têtes ne sont appliqués que par le serveur de prévisualisation local. Pour les déployer, utilisez le [thème composant _Headers_](https://github.com/Cecilapp/theme-headers) : il génère un fichier `_headers` (pris en charge par Netlify, statichost, Cloudflare Workers et Cloudflare Pages) incluant les en-têtes définis dans `server.headers`.
 
 ### Exclure du contenu
 

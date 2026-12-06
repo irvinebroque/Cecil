@@ -2,7 +2,7 @@
 title: "Content for LLMs"
 description: "Render a llms.txt file and Markdown versions of your pages for language models."
 date: 2026-10-22
-updated: 2026-10-23
+updated: 2026-12-06
 -->
 # Content for LLMs
 
@@ -48,7 +48,7 @@ server:
           value: /llms.txt
 ```
 
-These headers are only applied by the local preview server. To deploy them, use the [_Headers_ component theme](https://github.com/Cecilapp/theme-headers): it generates a `_headers` file (supported by Netlify, statichost and Cloudflare Pages) including the headers defined in `server.headers`.
+These headers are only applied by the local preview server. To deploy them, use the [_Headers_ component theme](https://github.com/Cecilapp/theme-headers): it generates a `_headers` file (supported by Netlify, statichost, Cloudflare Workers and Cloudflare Pages) including the headers defined in `server.headers`.
 
 ### Exclude content
 
