@@ -2,7 +2,7 @@
 title: "build"
 description: "Build the website."
 date: 2020-12-19
-updated: 2026-12-06
+updated: 2026-12-15
 -->
 # build
 
@@ -91,5 +91,7 @@ To build and deploy the site automatically on each push to a Git repository, Cec
 - a **GitHub Action**, [Cecil Action](https://github.com/Cecilapp/Cecil-Action), to build the site in a GitHub Actions workflow: the [`new:site`](1-new-site.md) command can create a workflow that deploys to GitHub Pages.
 
 :::tip
-See [Deploy](https://cecil.app/documentation/deploy/) for ready-to-use configurations (Netlify, Vercel, Cloudflare Workers, Cloudflare Pages, GitHub Pages, GitLab CI, etc.).
+To deploy the built site to [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/), run `npx cf@latest auth login`, then `npx cf@latest deploy ./_site`.
+
+See [Deploy](https://cecil.app/documentation/deploy/) for ready-to-use configurations (Netlify, Vercel, Cloudflare Pages, GitHub Pages, GitLab CI, etc.).
 :::
