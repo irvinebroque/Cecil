@@ -2,7 +2,7 @@
 title: "build"
 description: "Générer le site."
 date: 2026-03-27
-updated: 2026-11-01
+updated: 2026-12-15
 path: documentation/commandes/build
 -->
 # build
@@ -92,5 +92,7 @@ Pour générer et déployer le site automatiquement à chaque push sur un dépô
 - une **GitHub Action**, [Cecil Action](https://github.com/Cecilapp/Cecil-Action), pour générer le site dans un workflow GitHub Actions : la commande [`new:site`](1-new-site.fr.md) peut créer un workflow qui déploie sur GitHub Pages.
 
 :::tip
-Voir [Mettre en ligne](https://cecil.app/fr/documentation/mettre-en-ligne/) pour des configurations prêtes à l’emploi (Netlify, Vercel, Cloudflare Pages, GitHub Pages, GitLab CI, etc.).
+Pour déployer le site généré sur [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/), exécutez `npx cf@latest auth login`, puis `npx cf@latest deploy ./_site`.
+
+Voir [Déployer](https://cecil.app/fr/documentation/deployer/) pour des configurations prêtes à l’emploi (Netlify, Vercel, Cloudflare Pages, GitHub Pages, GitLab CI, etc.).
 :::

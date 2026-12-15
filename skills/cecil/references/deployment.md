@@ -1,12 +1,13 @@
 # Deployment
 
-Cecil generates a pure static site in `_site/`, compatible with any static hosting (GitHub Pages, GitLab Pages, Netlify, Vercel, Cloudflare Pages, statichost, Render, AWS S3, any web server). Never commit `_site/` nor `.cache/`: build in CI or on the platform.
+Cecil generates a pure static site in `_site/`, compatible with any static hosting (GitHub Pages, GitLab Pages, Netlify, Vercel, Cloudflare Workers, Cloudflare Pages, statichost, Render, AWS S3, any web server). Never commit `_site/` nor `.cache/`: build in CI or on the platform.
 
 ## Contents
 
 - [Before Deploying](#before-deploying)
 - [GitHub Pages](#github-pages)
 - [GitLab Pages](#gitlab-pages)
+- [Cloudflare Workers](#cloudflare-workers)
 - [Jamstack Platforms](#jamstack-platforms)
 - [Manual Deployment](#manual-deployment)
 - [HTTP Headers](#http-headers)
@@ -100,6 +101,51 @@ cache:
     - composer-cache/
 ```
 
+## Cloudflare Workers
+
+Deploy `_site/` as [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) using the [`cf` CLI](https://developers.cloudflare.com/cf/) (use the latest patch of a supported Node.js LTS release) or Git-connected [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/).
+
+### CLI (`cf`)
+
+Build the site, then deploy `_site/` directly:
+
+```bash
+npm install --global cf@latest
+cf auth login
+php cecil.phar build --optimize
+cf deploy ./_site
+```
+
+For optional configuration, run `cf init .` after building. In a static project it detects `_site/`, installs `cf` as a dev dependency, and creates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/).
+
+To serve Cecil's generated `_site/404.html` on missing routes, add `assets.notFoundHandling` in `cloudflare.config.ts`:
+
+```ts
+// cloudflare.config.ts
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "my-cecil-site",
+    compatibilityDate: "2026-11-27",
+    assets: {
+      notFoundHandling: "404-page",
+    },
+  },
+});
+```
+
+Keep passing `./_site` to `cf deploy` even with `cloudflare.config.ts`: the file controls Worker settings (name, `notFoundHandling`, custom domains), not the asset directory.
+
+### Workers Builds and CI
+
+- **Workers Builds** (Git-connected): connect the repository to a Worker in the Cloudflare dashboard.
+  - **Build command**: `curl -sSOL https://cecil.app/build.sh && bash ./build.sh`
+  - **Deploy command**: `npx cf@latest deploy ./_site`
+  - **Preview command**: `npx cf@latest previews deploy ./_site`
+  - Set `CECIL_ENV=production` on production builds so `build.sh` keeps the production `baseurl` from `cecil.yml`, and commit `composer.lock` if using themes (`build.sh` uses the standalone binary if PHP 8.3 or later is unavailable).
+- **GitHub Actions / CI**: build `_site/` (for example with `Cecilapp/Cecil-Action@v4` or `build.sh`), then run `npx cf@latest deploy ./_site` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets (see [Use `cf` in CI](https://developers.cloudflare.com/cf/ci/)). Use `npx cf@latest deploy ./_site --dry-run` on pull requests to validate without credentials.
+
 ## Jamstack Platforms
 
 Use the official build script `curl -sSOL https://cecil.app/build.sh && bash ./build.sh` as build command, and `_site` as publish/output directory. It downloads Cecil, installs the themes and builds the site.
@@ -143,4 +189,4 @@ Upload the content of `_site/` to the web server (rsync, FTP, S3 sync…), or us
 
 ## HTTP Headers
 
-`server.headers` is only applied by the local `serve` server. To deploy headers (security, cache, `llms.txt` links), install the `headers` component theme: it generates a `_headers` file for Netlify, statichost and Cloudflare Pages. Other hosts need their own configuration (e.g. `vercel.json` `headers`, web server config).
+`server.headers` is only applied by the local `serve` server. To deploy headers (security, cache, `llms.txt` links), install the `headers` component theme: it generates a `_headers` file for Netlify, statichost, Cloudflare Workers and Cloudflare Pages. Other hosts need their own configuration (e.g. `vercel.json` `headers`, web server config).
