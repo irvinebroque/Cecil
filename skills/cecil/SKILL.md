@@ -151,13 +151,13 @@ Front matter is YAML by default (`pages.frontmatter` also accepts `ini`, `toml` 
 | `menu`                       | Add the page to a menu (e.g. `menu: main`, `menu: [main, footer]` or `menu: {main: {weight: 10}, footer: {name: "Short"}}`; entry name defaults to `title`) |
 | `<vocabulary>`               | Taxonomy terms, with the plural key declared in `taxonomies` (e.g. `tags: [PHP, Twig]` → `/tags/` and `/tags/php/` pages) |
 | `redirect`, `alias`          | Redirect the page to a URL; generate redirections from old paths to the page (e.g. `alias: [contact]`)    |
-| `external`                   | `http(s)` URL, or local path relative to the site (confined to its parent dir), of a file used as the page body |
+| `external`                   | `http(s)` URL (public hosts only, see `assets.remote.allowed_hosts`), or local path relative to the site (confined to its parent dir), of a file used as the page body |
 | `output`                     | Output format(s) of the page (e.g. `[html, json]`)                                                        |
 | `uglyurl`                    | `true` to output `page.html` instead of `page/index.html`                                                 |
 | `excluded`                   | `true` to hide the page from lists, sitemap and feeds (formerly `exclude`)                                |
 | `language`, `langref`        | Language code (default: file suffix) and translations reference                                          |
 
-Every predefined variable can be overridden, except `section` (derived from the folder). Any other variable is a custom one, available in templates as `page.<variable>`. Front matter is validated (types of predefined variables, plus the rules declared by section or by page in `pages.schema`, see [references/configuration.md](references/configuration.md#pages)): an invalid page is skipped by default (`pages.validation`).
+Every predefined variable can be overridden, except `section` (derived from the folder). Any other variable is a custom one, available in templates as `page.<variable>`. Front matter is validated (types of predefined variables, plus the rules declared by section or by page in `pages.schema`, see [references/configuration.md](references/configuration.md#pages)): an invalid page is skipped by default (`pages.validation`). `php cecil.phar doctor:frontmatter` checks the syntax and the schemas of every page without building (requires Cecil 9.38+).
 
 A file name prefix sets the `date` (`2019-04-23_My post.md`) or the `weight` (`1_First project.md`) of the page; separators are `-` and `_` by default (`pages.prefix.separator`).
 
@@ -236,7 +236,7 @@ Create a page with (`-n` and `--name` in a non-interactive shell):
 php cecil.phar new:page --name=blog/my-post.md -n  # `--prefix` adds a date prefix, `--slugify` slugifies the name
 ```
 
-`new:page` uses a page model when it exists: `models/<section>.md` (e.g. `models/blog.md` for pages in `blog/`) or `models/default.md`, rendered with Twig: variables `{{ title }}`, `{{ date }}`, `{{ name }}`, `{{ section }}`, `{{ path }}` and `{{ site }}` (configuration), plus the `yaml_encode` and `slugify` filters (write `title: {{ title|yaml_encode }}` to keep the front matter valid). The legacy `%title%` and `%date%` placeholders still work but are deprecated. Pages can also be created directly as files in `pages/`.
+`new:page` uses a page model when it exists: `models/<section>.md` (e.g. `models/blog.md` for pages in `blog/`) or `models/default.md` (`--model=<name>` uses `models/<name>.md` instead), rendered with Twig: variables `{{ title }}`, `{{ date }}`, `{{ name }}`, `{{ section }}`, `{{ path }}` and `{{ site }}` (configuration), plus the `yaml_encode` and `slugify` filters (write `title: {{ title|yaml_encode }}` to keep the front matter valid). The legacy `%title%` and `%date%` placeholders still work but are deprecated. Pages can also be created directly as files in `pages/`.
 
 Then edit the generated file in `pages/`:
 
@@ -293,7 +293,7 @@ Output is generated in `_site/` directory.
 | Command                                    | Purpose                                                                                                     |
 |--------------------------------------------|-------------------------------------------------------------------------------------------------------------|
 | `php cecil.phar new:site`                  | Create a new website (`-n` non-interactive, `--demo` to add demo content, `--force`)                        |
-| `php cecil.phar new:page`                  | Create a new page (`--name`, `--prefix`, `--slugify`, `--force`, `--open`, `--editor`)                      |
+| `php cecil.phar new:page`                  | Create a new page (`--name`, `--prefix`, `--slugify`, `--model`, `--force`, `--open`, `--editor`)           |
 | `php cecil.phar new:extension`             | Create an extension skeleton (`--type`: generator, twig, postprocessor, subscriber or plugin; `--name`, `--namespace`, `--force`) |
 | `php cecil.phar build`                     | Build the static site (`--drafts`, `--optimize` / `--no-optimize`, `--baseurl`, `--output`, `--config`, `--page`, `--dry-run`, `--clear-cache[=<regex>]`, `--metrics`, `--show-pages`, `--render-subset`, `--notify`) |
 | `php cecil.phar serve`                     | Start local server on `http://localhost:8000` with live reload (`--drafts`, `--optimize`, `--config`, `--page`, `--clear-cache`, `--metrics`, `--open`/`-o`, `--host`, `--port`, `--no-watch`, `--timeout`, `--notify`, `--no-ignore-vcs`); no `--baseurl`, `--output` or `--dry-run` |
@@ -315,6 +315,7 @@ Output is generated in `_site/` directory.
 - `--config=config/dev.yml[,other.yml]` **adds** configuration files, merged over `cecil.yml` from left to right: it does not replace it.
 - `build --metrics` shows the duration and memory of each step (to profile a slow build); `--clear-cache=<regex>` only clears the matching cache keys.
 - `serve` is for local preview only: never use it to host the site, deploy the `_site/` output.
+- `doctor` gives each check a status: `OK`, `WARN`, `FAIL` or `INFO`. `INFO` is informative only, not a problem: it marks a missing optional directory (`data/`, `assets/`, `static/`), which a site doesn't need. A missing optional directory is a `WARN` only when its path is configured (`data.dir`, `assets.dir`, `static.dir`); older versions report any missing optional directory as a `WARN`.
 - `doctor:links` and `doctor:seo` return a failure exit code according to `--fail-on`: `bad` (default), `ok` (redirections, missing trailing slash), `feedback` or `never`. `doctor:links` also accepts `--page`, `--exclude`, `--format=json`, `--include-generated`, `--timeout`, `--concurrency`, `--no-cache` and `--feedback`; its defaults can be set under the `doctor.links` configuration key. External links checks need the `curl` PHP extension, and successful results are cached for 24 hours.
 - `doctor:seo` runs a dry-run build and checks the generated pages; thresholds and checks are set under `doctor.seo` (e.g. `{title: {min: 30, max: 60}, description: {min: 120, max: 160}, content: {min_words: 300}}`, and `checks` booleans: `title`, `description`, `canonical`, `h1`, `og_tags`, `img_alt`, `content_length`, `lang_attribute`).
 
